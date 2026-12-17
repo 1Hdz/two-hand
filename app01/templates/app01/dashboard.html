@@ -1,0 +1,87 @@
+{% extends "app01/base.html" %}
+
+{% block title %}数据看板 - 校园失物招领与二手交易平台{% endblock %}
+
+{% block content %}
+<h5 class="mb-3">数据看板</h5>
+
+<div class="row g-3">
+    {% for label, value in metrics %}
+    <div class="col-md-2">
+        <div class="card metric-card p-3">
+            <div class="metric-label">{{ label }}</div>
+            <div class="metric-value">{{ value }}</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-md-7">
+        <div class="card p-3">
+            <h6>近 7 日发布趋势</h6>
+            <div id="chart-publish" style="height:300px"></div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card p-3">
+            <h6>商品分类分布</h6>
+            <div id="chart-category" style="height:300px"></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="card p-3">
+            <h6>订单状态分布</h6>
+            <div id="chart-order" style="height:280px"></div>
+        </div>
+    </div>
+</div>
+
+{{ publish_7d|json_script:"data-publish" }}
+{{ category_pie|json_script:"data-category" }}
+{{ order_bar|json_script:"data-order" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/lib/echarts.min.js"></script>
+<script>
+    const publish = JSON.parse(document.getElementById("data-publish").textContent);
+    const category = JSON.parse(document.getElementById("data-category").textContent);
+    const order = JSON.parse(document.getElementById("data-order").textContent);
+
+    echarts.init(document.getElementById("chart-publish")).setOption({
+        tooltip: {trigger: "axis"},
+        legend: {data: ["失物信息", "二手商品"]},
+        xAxis: {type: "category", data: publish.map(d => d.date)},
+        yAxis: {type: "value", minInterval: 1},
+        series: [
+            {name: "失物信息", type: "line", smooth: true,
+             data: publish.map(d => d.items)},
+            {name: "二手商品", type: "line", smooth: true,
+             data: publish.map(d => d.products)},
+        ]
+    });
+
+    echarts.init(document.getElementById("chart-category")).setOption({
+        tooltip: {trigger: "item"},
+        series: [{
+            type: "pie", radius: ["40%", "70%"],
+            data: category,
+        }]
+    });
+
+    echarts.init(document.getElementById("chart-order")).setOption({
+        tooltip: {trigger: "axis"},
+        xAxis: {type: "category", data: order.map(d => d.name)},
+        yAxis: {type: "value", minInterval: 1},
+        series: [{
+            type: "bar", barWidth: "45%",
+            itemStyle: {color: "#4f86d6"},
+            data: order.map(d => d.value),
+        }]
+    });
+</script>
+{% endblock %}

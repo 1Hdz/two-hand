@@ -1,0 +1,118 @@
+{% extends "app01/base.html" %}
+
+{% block title %}{{ item.title }} - 详情{% endblock %}
+
+{% block content %}
+<div class="card p-4 mb-3">
+    <div class="d-flex justify-content-between">
+        <h5>{{ item.title }}
+            <span class="badge bg-info text-dark ms-2">{{ item.get_kind_display }}</span>
+            <span class="badge bg-secondary">{{ item.get_status_display }}</span>
+        </h5>
+        <div class="d-flex" style="gap:8px">
+            {% if item.publisher_id == user.id or user.is_staff %}
+            <a class="btn btn-sm btn-outline-primary" href="/item/save/?id={{ item.id }}">编辑</a>
+            <button class="btn btn-sm btn-outline-warning" onclick="closeItem()">关闭</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteItem()">删除</button>
+            {% endif %}
+        </div>
+    </div>
+    <hr>
+    <div class="row">
+        <div class="col-md-{% if item.image %}7{% else %}12{% endif %}">
+            <p><b>分类：</b>{{ item.category.name }}</p>
+            <p><b>校区：</b>{{ item.campus }}</p>
+            <p><b>地点：</b>{{ item.location }}</p>
+            <p><b>发生时间：</b>{{ item.happen_time|date:"Y-m-d H:i" }}</p>
+            <p><b>联系方式：</b>{{ item.contact }}</p>
+            <p><b>发布人：</b>{{ item.publisher.username }}</p>
+            <p><b>描述：</b>{{ item.description }}</p>
+        </div>
+        {% if item.image %}
+        <div class="col-md-5">
+            <img class="thumb-img" src="{{ item.image.url }}">
+        </div>
+        {% endif %}
+    </div>
+
+    {% if item.kind == "found" and item.status == "open" and item.publisher_id != user.id %}
+    <div class="mt-3">
+        <button class="btn btn-success" onclick="toggleClaim()">申请认领</button>
+        <div id="claimBox" class="mt-2" style="display:none;max-width:500px">
+            <textarea class="form-control mb-2" id="evidence" rows="3"
+                      placeholder="请描述物品独有特征作为认领凭证"></textarea>
+            <button class="btn btn-primary" onclick="submitClaim()">提交申请</button>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card p-4">
+    <h6>认领记录</h6>
+    <table class="table align-middle">
+        <thead>
+        <tr><th>申请人</th><th>凭证</th><th>状态</th><th>时间</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+        {% for claim in claims %}
+        <tr>
+            <td>{{ claim.applicant.username }}</td>
+            <td>{{ claim.evidence }}</td>
+            <td><span class="badge bg-secondary">{{ claim.get_status_display }}</span></td>
+            <td>{{ claim.created_at|date:"m-d H:i" }}</td>
+            <td>
+                {% if claim.status == "pending" and item.publisher_id == user.id or claim.status == "pending" and user.is_staff %}
+                <button class="btn btn-sm btn-success" onclick="approve({{ claim.id }})">通过</button>
+                <button class="btn btn-sm btn-danger" onclick="reject({{ claim.id }})">驳回</button>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted">暂无认领记录</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function toggleClaim() {
+        document.getElementById("claimBox").style.display = "";
+    }
+    async function submitClaim() {
+        const fd = new FormData();
+        fd.append("item_id", "{{ item.id }}");
+        fd.append("evidence", document.getElementById("evidence").value);
+        const res = await api("/claim/apply/", fd);
+        if (res.status) { location.reload(); }
+        else if (res.errors) { showFieldErrors(res.errors); }
+        else { toast(res.error); }
+    }
+    async function approve(id) {
+        if (!confirmAction("确认通过该认领？")) return;
+        const fd = new FormData(); fd.append("claim_id", id);
+        const res = await api("/claim/approve/", fd);
+        if (res.status) location.reload(); else toast(res.error);
+    }
+    async function reject(id) {
+        const note = prompt("请填写驳回原因") || "";
+        const fd = new FormData();
+        fd.append("claim_id", id); fd.append("review_note", note);
+        const res = await api("/claim/reject/", fd);
+        if (res.status) location.reload(); else toast(res.error);
+    }
+    async function closeItem() {
+        if (!confirmAction("确认关闭该信息？")) return;
+        const fd = new FormData(); fd.append("id", "{{ item.id }}");
+        const res = await api("/item/close/", fd);
+        if (res.status) location.reload(); else toast(res.error);
+    }
+    async function deleteItem() {
+        if (!confirmAction("确认删除？该操作不可恢复")) return;
+        const fd = new FormData(); fd.append("id", "{{ item.id }}");
+        const res = await api("/item/delete/", fd);
+        if (res.status) location.href = "/item/"; else toast(res.error);
+    }
+</script>
+{% endblock %}

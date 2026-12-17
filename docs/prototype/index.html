@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园失物招领与二手交易平台 · 交互原型</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f4f6fa; color: #2c3e50; font-size: 14px; }
+    header { position: sticky; top: 0; z-index: 10; background: #1f5fbf; color: #fff; display: flex; align-items: center; padding: 0 24px; height: 56px; }
+    header .logo { font-size: 17px; font-weight: 700; margin-right: 32px; }
+    nav { display: flex; gap: 4px; flex: 1; }
+    nav a { color: #d6e4fb; text-decoration: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+    nav a.active, nav a:hover { background: rgba(255,255,255,.18); color: #fff; }
+    header .user { font-size: 13px; }
+    main { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    h2 { font-size: 18px; margin-bottom: 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 18px; }
+    /* 指标卡 */
+    .metrics { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+    .metric { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .metric .label { color: #7a8aa0; font-size: 12px; }
+    .metric .value { font-size: 22px; font-weight: 700; margin-top: 6px; color: #1f5fbf; }
+    /* 筛选区 */
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select { padding: 8px 10px; border: 1px solid #cfd8e6; border-radius: 6px; font-size: 13px; }
+    .btn { border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    .btn-primary { background: #1f5fbf; color: #fff; }
+    .btn-success { background: #21a366; color: #fff; }
+    .btn-warning { background: #f0a020; color: #fff; }
+    .btn-danger { background: #d9534f; color: #fff; }
+    .btn-ghost { background: #eef2f8; color: #456; }
+    /* 表格 */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #eef1f5; }
+    th { color: #7a8aa0; font-weight: 600; font-size: 12px; background: #fafbfd; }
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 12px; }
+    .tag-blue { background: #e3edfb; color: #1f5fbf; }
+    .tag-green { background: #e2f5ec; color: #21a366; }
+    .tag-orange { background: #fdf0db; color: #d9830b; }
+    .tag-red { background: #fbe6e5; color: #d9534f; }
+    .tag-gray { background: #eef0f3; color: #8893a3; }
+    /* 商品网格 */
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .product { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .product .thumb { height: 130px; background: linear-gradient(135deg,#c9d8f2,#9db9e6); display:flex; align-items:center; justify-content:center; color:#fff; }
+    .product .info { padding: 12px; }
+    .product .price { color: #d9534f; font-weight: 700; font-size: 16px; margin: 6px 0; }
+    /* 图表（纯 CSS 模拟） */
+    .bars { display: flex; align-items: flex-end; gap: 14px; height: 160px; padding-top: 10px; }
+    .bars .bar { flex: 1; background: #4f86d6; border-radius: 5px 5px 0 0; position: relative; }
+    .bars .bar span { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font-size: 11px; color: #7a8aa0; }
+    .chart-row { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }
+    .pie { width: 130px; height: 130px; border-radius: 50%; background: conic-gradient(#1f5fbf 0 45%, #21a366 45% 70%, #f0a020 70% 88%, #94a3b8 88% 100%); margin: 10px auto; }
+    .legend { font-size: 12px; line-height: 1.9; color: #556; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tabs .tab { padding: 7px 16px; border-radius: 6px; background: #eef2f8; cursor: pointer; }
+    .tabs .tab.active { background: #1f5fbf; color: #fff; }
+    .note { background: #fff8e8; border-left: 4px solid #f0a020; padding: 10px 14px; border-radius: 4px; font-size: 12px; color: #8a6d3b; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<header>
+    <span class="logo">校园失物招领与二手交易平台</span>
+    <nav>
+        <a data-view="dashboard" class="active">数据看板</a>
+        <a data-view="item">失物招领</a>
+        <a data-view="product">二手市场</a>
+        <a data-view="order">我的订单</a>
+        <a data-view="report">举报审核</a>
+    </nav>
+    <span class="user">管理员：admin ｜ 注销</span>
+</header>
+
+<main>
+    <div class="note">静态交互原型：用于确认布局、组件与页面规格，数据为示例，按钮不连接后端。</div>
+
+    <!-- ===== 视图：数据看板 ===== -->
+    <section class="view active" id="view-dashboard">
+        <h2>数据看板</h2>
+        <div class="metrics">
+            <div class="metric"><div class="label">信息发布总数</div><div class="value">128</div></div>
+            <div class="metric"><div class="label">商品在售量</div><div class="value">46</div></div>
+            <div class="metric"><div class="label">认领成功率</div><div class="value">78%</div></div>
+            <div class="metric"><div class="label">今日新增</div><div class="value">12</div></div>
+            <div class="metric"><div class="label">累计成交额(元)</div><div class="value">8640</div></div>
+            <div class="metric"><div class="label">待处理举报</div><div class="value">3</div></div>
+        </div>
+        <div class="chart-row" style="margin-top:18px">
+            <div class="card">
+                <strong>近 7 日发布趋势</strong>
+                <div class="bars">
+                    <div class="bar" style="height:45%"><span>12-08</span></div>
+                    <div class="bar" style="height:60%"><span>12-09</span></div>
+                    <div class="bar" style="height:52%"><span>12-10</span></div>
+                    <div class="bar" style="height:75%"><span>12-11</span></div>
+                    <div class="bar" style="height:68%"><span>12-12</span></div>
+                    <div class="bar" style="height:85%"><span>12-13</span></div>
+                    <div class="bar" style="height:95%"><span>12-14</span></div>
+                </div>
+            </div>
+            <div class="card">
+                <strong>分类分布</strong>
+                <div class="pie"></div>
+                <div class="legend">
+                    <div><span class="dot" style="background:#1f5fbf"></span>数码电子 45%</div>
+                    <div><span class="dot" style="background:#21a366"></span>图书教材 25%</div>
+                    <div><span class="dot" style="background:#f0a020"></span>生活用品 18%</div>
+                    <div><span class="dot" style="background:#94a3b8"></span>其他 12%</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 视图：失物招领 ===== -->
+    <section class="view" id="view-item">
+        <h2>失物招领</h2>
+        <div class="card">
+            <div class="filters">
+                <select><option>全部类型</option><option>寻物启事</option><option>失物招领</option></select>
+                <select><option>全部分类</option><option>数码电子</option><option>校园卡</option><option>钥匙</option></select>
+                <select><option>全部校区</option><option>主校区</option><option>东校区</option></select>
+                <input placeholder="关键词">
+                <input type="date">
+                <button class="btn btn-primary">查询</button>
+                <button class="btn btn-ghost">重置</button>
+                <button class="btn btn-success" style="margin-left:auto">+ 发布信息</button>
+            </div>
+        </div>
+        <div class="card">
+            <table>
+                <thead><tr><th>标题</th><th>类型</th><th>分类</th><th>校区</th><th>地点</th><th>状态</th><th>发布时间</th></tr></thead>
+                <tbody>
+                    <tr><td>在图书馆捡到黑色双肩包</td><td><span class="tag tag-green">失物招领</span></td><td>箱包</td><td>主校区</td><td>图书馆三楼</td><td><span class="tag tag-blue">待认领</span></td><td>2026-12-14 09:20</td></tr>
+                    <tr><td>丢失一串钥匙带蓝色挂件</td><td><span class="tag tag-orange">寻物启事</span></td><td>钥匙</td><td>东校区</td><td>第二食堂</td><td><span class="tag tag-blue">待认领</span></td><td>2026-12-13 18:05</td></tr>
+                    <tr><td>拾到校园卡一张</td><td><span class="tag tag-green">失物招领</span></td><td>校园卡</td><td>主校区</td><td>教学楼A座</td><td><span class="tag tag-gray">已解决</span></td><td>2026-12-12 11:40</td></tr>
+                    <tr><td>丢失银色无线耳机</td><td><span class="tag tag-orange">寻物启事</span></td><td>数码电子</td><td>主校区</td><td>体育馆</td><td><span class="tag tag-red">认领中</span></td><td>2026-12-11 16:30</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===== 视图：二手市场 ===== -->
+    <section class="view" id="view-product">
+        <h2>二手市场</h2>
+        <div class="card">
+            <div class="filters">
+                <select><option>全部分类</option><option>数码电子</option><option>图书教材</option></select>
+                <select><option>全部成色</option><option>全新</option><option>九成新</option><option>八成新</option></select>
+                <input placeholder="最低价" style="width:90px">
+                <input placeholder="最高价" style="width:90px">
+                <input placeholder="关键词">
+                <button class="btn btn-primary">查询</button>
+                <button class="btn btn-success" style="margin-left:auto">+ 发布商品</button>
+            </div>
+        </div>
+        <div class="grid">
+            <div class="product"><div class="thumb">商品图</div><div class="info"><strong>二手机械键盘</strong><div class="price">¥120</div><span class="tag tag-blue">九成新</span> <span class="tag tag-gray">主校区</span></div></div>
+            <div class="product"><div class="thumb">商品图</div><div class="info"><strong>高等数学教材</strong><div class="price">¥15</div><span class="tag tag-blue">八成新</span> <span class="tag tag-gray">东校区</span></div></div>
+            <div class="product"><div class="thumb">商品图</div><div class="info"><strong>蓝牙音箱</strong><div class="price">¥80</div><span class="tag tag-green">全新</span> <span class="tag tag-gray">主校区</span></div></div>
+            <div class="product"><div class="thumb">商品图</div><div class="info"><strong>折叠自行车</strong><div class="price">¥260</div><span class="tag tag-blue">九成新</span> <span class="tag tag-red">已预订</span></div></div>
+        </div>
+    </section>
+
+    <!-- ===== 视图：我的订单 ===== -->
+    <section class="view" id="view-order">
+        <h2>我的订单</h2>
+        <div class="tabs"><div class="tab active">我买到的</div><div class="tab">我卖出的</div></div>
+        <div class="card">
+            <table>
+                <thead><tr><th>订单号</th><th>商品</th><th>对方</th><th>金额</th><th>状态</th><th>下单时间</th><th>操作</th></tr></thead>
+                <tbody>
+                    <tr><td>OD20261214001</td><td>二手机械键盘</td><td>卖家：李同学</td><td>¥120</td><td><span class="tag tag-orange">待确认</span></td><td>2026-12-14 10:02</td><td><button class="btn btn-success btn-sm">确认收货</button></td></tr>
+                    <tr><td>OD20261213008</td><td>蓝牙音箱</td><td>卖家：王同学</td><td>¥80</td><td><span class="tag tag-green">已完成</span></td><td>2026-12-13 15:20</td><td><button class="btn btn-ghost btn-sm">查看</button></td></tr>
+                    <tr><td>OD20261212003</td><td>台灯</td><td>卖家：赵同学</td><td>¥25</td><td><span class="tag tag-gray">已取消</span></td><td>2026-12-12 09:11</td><td><button class="btn btn-ghost btn-sm">查看</button></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===== 视图：举报审核 ===== -->
+    <section class="view" id="view-report">
+        <h2>举报审核（管理员）</h2>
+        <div class="card">
+            <div class="filters">
+                <select><option>全部状态</option><option>待处理</option><option>已处理</option></select>
+                <select><option>全部对象</option><option>失物信息</option><option>商品</option><option>用户</option></select>
+                <button class="btn btn-primary">查询</button>
+            </div>
+        </div>
+        <div class="card">
+            <table>
+                <thead><tr><th>被举报对象</th><th>类型</th><th>说明</th><th>举报人</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                    <tr><td>商品：低价手机</td><td><span class="tag tag-red">疑似诈骗</span></td><td>要求先转账后交货</td><td>陈同学</td><td><span class="tag tag-orange">待处理</span></td><td><button class="btn btn-danger">下架并通过</button> <button class="btn btn-ghost">驳回</button></td></tr>
+                    <tr><td>用户：user_88</td><td><span class="tag tag-red">违规发布</span></td><td>多次发布广告</td><td>孙同学</td><td><span class="tag tag-orange">待处理</span></td><td><button class="btn btn-warning">封禁用户</button> <button class="btn btn-ghost">驳回</button></td></tr>
+                    <tr><td>信息：失物招领</td><td><span class="tag tag-blue">信息不实</span></td><td>内容与事实不符</td><td>周同学</td><td><span class="tag tag-green">已处理</span></td><td><button class="btn btn-ghost">查看结论</button></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+    var links = document.querySelectorAll("nav a");
+    links.forEach(function (a) {
+        a.addEventListener("click", function () {
+            links.forEach(function (x) { x.classList.remove("active"); });
+            a.classList.add("active");
+            document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+            document.getElementById("view-" + a.dataset.view).classList.add("active");
+            location.hash = a.dataset.view;
+        });
+    });
+    if (location.hash) {
+        var target = document.querySelector('nav a[data-view="' + location.hash.slice(1) + '"]');
+        if (target) target.click();
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+{% extends "app01/base.html" %}
+
+{% block title %}举报审核 - 后台管理{% endblock %}
+
+{% block content %}
+<div class="card p-3 mb-3">
+    <form class="d-flex" method="get" style="gap:8px">
+        <select class="form-select" name="status" style="max-width:160px">
+            <option value="">全部状态</option>
+            <option value="pending" {% if filters.status == "pending" %}selected{% endif %}>待处理</option>
+            <option value="handled" {% if filters.status == "handled" %}selected{% endif %}>已处理</option>
+            <option value="rejected" {% if filters.status == "rejected" %}selected{% endif %}>已驳回</option>
+        </select>
+        <select class="form-select" name="target_type" style="max-width:160px">
+            <option value="">全部对象</option>
+            <option value="item" {% if filters.target_type == "item" %}selected{% endif %}>失物信息</option>
+            <option value="product" {% if filters.target_type == "product" %}selected{% endif %}>商品</option>
+            <option value="user" {% if filters.target_type == "user" %}selected{% endif %}>用户</option>
+        </select>
+        <button class="btn btn-primary">查询</button>
+    </form>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th>对象</th>
+                <th>举报类型</th>
+                <th>说明</th>
+                <th>举报人</th>
+                <th>状态</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for report in page %}
+            <tr>
+                <td>{{ report.get_target_type_display }}</td>
+                <td>{{ report.report_type }}</td>
+                <td>{{ report.description }}</td>
+                <td>{{ report.reporter.username }}</td>
+                <td><span class="badge bg-secondary">{{ report.get_status_display }}</span></td>
+                <td>
+                    {% if report.status == "pending" %}
+                    <button class="btn btn-sm btn-success" onclick="handle({{ report.id }})">通过</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="reject({{ report.id }})">驳回</button>
+                    {% else %}
+                    <small class="text-muted">{{ report.handle_note }}</small>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">暂无举报</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-end">
+        {% include "app01/part/pagination.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function handle(id) {
+        const doAction = confirmAction("是否同时联动处置（下架物品/封禁用户）？确定=联动，取消=仅记录") ? "1" : "0";
+        const note = prompt("处理结论（可留空）") || "";
+        const fd = new FormData();
+        fd.append("report_id", id); fd.append("action", "handle");
+        fd.append("do_action", doAction); fd.append("note", note);
+        const res = await api("/report/handle/", fd);
+        if (res.status) location.reload(); else toast(res.error);
+    }
+    async function reject(id) {
+        const note = prompt("驳回原因（可留空）") || "";
+        const fd = new FormData();
+        fd.append("report_id", id); fd.append("action", "reject");
+        fd.append("note", note);
+        const res = await api("/report/handle/", fd);
+        if (res.status) location.reload(); else toast(res.error);
+    }
+</script>
+{% endblock %}

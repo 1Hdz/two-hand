@@ -1,0 +1,96 @@
+{% extends "app01/base.html" %}
+
+{% block title %}个人中心 - 校园平台{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h6>基本资料</h6>
+            <form id="profileForm">
+                {% csrf_token %}
+                <div class="mb-2">
+                    <label class="form-label">用户名</label>
+                    <input class="form-control" value="{{ user.username }}" disabled>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">学号</label>
+                    <input class="form-control" name="student_no" value="{{ profile.student_no }}">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">校区</label>
+                    <input class="form-control" name="campus" value="{{ profile.campus }}">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">联系方式</label>
+                    <input class="form-control" name="phone" value="{{ profile.phone }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">头像</label>
+                    <input type="file" class="form-control" name="avatar" accept="image/*">
+                </div>
+                <button type="button" class="btn btn-primary w-100" onclick="saveProfile()">保存资料</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card p-3 mb-3">
+            <h6>我的发布</h6>
+            <table class="table table-sm align-middle">
+                <tbody>
+                {% for item in my_items %}
+                <tr>
+                    <td>{{ item.title }}</td>
+                    <td><span class="badge bg-secondary">{{ item.get_status_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td class="text-muted">暂无</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card p-3 mb-3">
+            <h6>我的认领申请</h6>
+            <table class="table table-sm align-middle">
+                <tbody>
+                {% for claim in my_claims %}
+                <tr>
+                    <td>{{ claim.item.title }}</td>
+                    <td><span class="badge bg-secondary">{{ claim.get_status_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td class="text-muted">暂无</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card p-3">
+            <h6>我的举报</h6>
+            <table class="table table-sm align-middle">
+                <tbody>
+                {% for report in my_reports %}
+                <tr>
+                    <td>{{ report.report_type }}</td>
+                    <td><span class="badge bg-secondary">{{ report.get_status_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td class="text-muted">暂无</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function saveProfile() {
+        const form = document.getElementById("profileForm");
+        const res = await api("/profile/", new FormData(form));
+        if (res.status) { toast("保存成功"); setTimeout(() => location.reload(), 700); }
+        else { toast(res.error); }
+    }
+</script>
+{% endblock %}

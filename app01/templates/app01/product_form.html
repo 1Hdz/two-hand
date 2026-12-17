@@ -1,0 +1,83 @@
+{% extends "app01/base.html" %}
+
+{% block title %}发布商品 - 校园平台{% endblock %}
+
+{% block content %}
+<div class="card p-4" style="max-width:820px">
+    <h5 class="mb-3">二手商品</h5>
+    <form id="productForm">
+        {% csrf_token %}
+        {% if form.instance.id %}
+        <input type="hidden" name="id" value="{{ form.instance.id }}">
+        {% endif %}
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label">标题</label>
+                {{ form.title }}
+                <div class="field-error" id="error-title"></div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">分类</label>
+                {{ form.category }}
+                <div class="field-error" id="error-category"></div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">成色</label>
+                {{ form.condition }}
+                <div class="field-error" id="error-condition"></div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">售价(元)</label>
+                {{ form.price }}
+                <div class="field-error" id="error-price"></div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">原价(可选)</label>
+                {{ form.original_price }}
+                <div class="field-error" id="error-original_price"></div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">校区</label>
+                {{ form.campus }}
+                <div class="field-error" id="error-campus"></div>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">交易地点</label>
+                {{ form.trade_location }}
+                <div class="field-error" id="error-trade_location"></div>
+            </div>
+            <div class="col-12">
+                <label class="form-label">描述</label>
+                {{ form.description }}
+                <div class="field-error" id="error-description"></div>
+            </div>
+            <div class="col-12">
+                <label class="form-label">图片</label>
+                {{ form.image }}
+                <div class="field-error" id="error-image"></div>
+            </div>
+        </div>
+        <div class="mt-4 d-flex" style="gap:10px">
+            <button type="button" class="btn btn-primary" onclick="submitForm()">保存</button>
+            <a class="btn btn-outline-secondary" href="/product/">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function submitForm() {
+        const form = document.getElementById("productForm");
+        const res = await api("/product/save/", new FormData(form));
+        if (res.status) {
+            toast("保存成功");
+            setTimeout(function () { location.href = "/product/"; }, 800);
+        } else if (res.errors) {
+            showFieldErrors(res.errors);
+        } else {
+            toast(res.error);
+        }
+    }
+</script>
+{% endblock %}

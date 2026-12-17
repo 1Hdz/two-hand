@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 校园失物招领与二手交易平台</title>
+    <link rel="stylesheet" href="{% static 'lib/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="login-wrap">
+    <div class="login-box">
+        <h5 class="text-center mb-4 fw-bold">校园失物招领与二手交易平台</h5>
+        {% if error %}
+        <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">用户名</label>
+                <input type="text" class="form-control" name="username" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">密码</label>
+                <input type="password" class="form-control" name="password" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">验证码</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" name="captcha" required>
+                    <img class="ms-2" src="/captcha/image/"
+                         style="height:38px;cursor:pointer;border-radius:6px"
+                         onclick="this.src='/captcha/image/?t='+Date.now()"
+                         title="点击刷新">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">登 录</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

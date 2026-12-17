@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django
+*.log
+*.sqlite3
+db.sqlite3
+static_collected/
+media/*
+!media/.gitkeep
+
+# 环境与编辑器
+.env
+.idea/
+.vscode/
+*.swp
+.DS_Store

@@ -1,0 +1,75 @@
+{% extends "app01/base.html" %}
+
+{% block title %}用户管理 - 后台管理{% endblock %}
+
+{% block content %}
+<div class="card p-3 mb-3">
+    <form class="d-flex" method="get" style="gap:8px">
+        <input class="form-control" name="keyword" value="{{ filters.keyword }}"
+               placeholder="用户名搜索" style="max-width:240px">
+        <button class="btn btn-primary">查询</button>
+    </form>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th>用户名</th>
+                <th>学号</th>
+                <th>校区</th>
+                <th>信用分</th>
+                <th>状态</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for u in page %}
+            <tr>
+                <td>{{ u.username }}{% if u.is_staff %} <span class="badge bg-primary">管理员</span>{% endif %}</td>
+                <td>{{ u.profile.student_no|default:"-" }}</td>
+                <td>{{ u.profile.campus }}</td>
+                <td>{{ u.profile.credit_score }}</td>
+                <td>
+                    {% if u.profile.status == "banned" %}
+                    <span class="badge bg-danger">封禁</span>
+                    {% else %}
+                    <span class="badge bg-success">正常</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if u.profile.status == "banned" %}
+                    <button class="btn btn-sm btn-outline-success" onclick="unban({{ u.id }})">解封</button>
+                    {% else %}
+                    <button class="btn btn-sm btn-outline-danger" onclick="ban({{ u.id }})">封禁</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">暂无用户</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-end">
+        {% include "app01/part/pagination.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function ban(id) {
+        if (!confirmAction("确认封禁该用户？封禁后将无法登录")) return;
+        const fd = new FormData(); fd.append("id", id);
+        const res = await api("/admin/user/ban/", fd);
+        if (res.status) location.reload(); else toast(res.error);
+    }
+    async function unban(id) {
+        const fd = new FormData(); fd.append("id", id);
+        const res = await api("/admin/user/unban/", fd);
+        if (res.status) location.reload(); else toast(res.error);
+    }
+</script>
+{% endblock %}

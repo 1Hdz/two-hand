@@ -1,0 +1,54 @@
+{% extends "app01/base.html" %}
+
+{% block title %}失物招领 - 校园平台{% endblock %}
+
+{% block content %}
+<div class="card p-3 mb-3">
+    <form class="row g-2" method="get">
+        <div class="col-md-2">
+            <select class="form-select" name="kind" onchange="this.form.submit()">
+                <option value="">全部类型</option>
+                <option value="lost" {% if filters.kind == "lost" %}selected{% endif %}>寻物启事</option>
+                <option value="found" {% if filters.kind == "found" %}selected{% endif %}>失物招领</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select class="form-select" name="category" onchange="this.form.submit()">
+                <option value="">全部分类</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}"
+                        {% if filters.category == category.id|stringformat:"s" %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select class="form-select" name="campus" onchange="this.form.submit()">
+                <option value="">全部校区</option>
+                {% for campus in campus_choices %}
+                <option value="{{ campus }}"
+                        {% if filters.campus == campus %}selected{% endif %}>{{ campus }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input class="form-control" name="keyword" value="{{ filters.keyword }}" placeholder="标题关键词">
+        </div>
+        <div class="col-md-2">
+            <input type="date" class="form-control" name="date" value="{{ filters.date }}">
+        </div>
+        <div class="col-md-2 d-flex" style="gap:8px">
+            <button class="btn btn-primary" type="submit">查询</button>
+            <a class="btn btn-outline-success" href="/item/save/">发布信息</a>
+        </div>
+    </form>
+</div>
+
+<div class="card p-3">
+    {% include "app01/part/item_table.html" %}
+    <div class="d-flex justify-content-end">
+        {% include "app01/part/pagination.html" %}
+    </div>
+</div>
+{% endblock %}

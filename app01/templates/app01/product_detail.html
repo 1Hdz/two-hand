@@ -1,0 +1,89 @@
+{% extends "app01/base.html" %}
+
+{% block title %}{{ product.title }} - 商品详情{% endblock %}
+
+{% block content %}
+<div class="card p-4">
+    <div class="d-flex justify-content-between">
+        <h5>{{ product.title }}
+            <span class="badge bg-info text-dark ms-2">{{ product.get_status_display }}</span>
+        </h5>
+        <div class="d-flex" style="gap:8px">
+            {% if product.seller_id == user.id or user.is_staff %}
+            <a class="btn btn-sm btn-outline-primary" href="/product/save/?id={{ product.id }}">编辑</a>
+            <button class="btn btn-sm btn-outline-warning" onclick="offShelf()">下架</button>
+            {% endif %}
+        </div>
+    </div>
+    <hr>
+    <div class="row">
+        <div class="col-md-{% if product.image %}7{% else %}12{% endif %}">
+            <p><b>分类：</b>{{ product.category.name }}</p>
+            <p><b>成色：</b>{{ product.get_condition_display }}</p>
+            <p><b>售价：</b><span class="text-danger fs-4 fw-bold">{{ product.price }} 元</span></p>
+            {% if product.original_price %}
+            <p><b>原价：</b>{{ product.original_price }} 元</p>
+            {% endif %}
+            <p><b>校区：</b>{{ product.campus }}</p>
+            <p><b>交易地点：</b>{{ product.trade_location }}</p>
+            <p><b>卖家：</b>{{ product.seller.username }}</p>
+            <p><b>描述：</b>{{ product.description }}</p>
+        </div>
+        {% if product.image %}
+        <div class="col-md-5">
+            <img class="thumb-img" src="{{ product.image.url }}">
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="mt-3">
+        {% if product.status == "on_sale" and product.seller_id != user.id %}
+        <button class="btn btn-success" onclick="createOrder()">立即下单</button>
+        {% elif product.status != "on_sale" %}
+        <span class="text-muted">该商品当前不可下单</span>
+        {% endif %}
+        <button class="btn btn-outline-danger ms-2" onclick="showReport()">举报</button>
+    </div>
+
+    <div id="reportBox" class="mt-3" style="display:none;max-width:520px">
+        <input class="form-control mb-2" id="reportType" placeholder="举报类型，如 疑似诈骗">
+        <textarea class="form-control mb-2" id="reportDesc" rows="2" placeholder="举报说明"></textarea>
+        <button class="btn btn-danger" onclick="submitReport()">提交举报</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function createOrder() {
+        if (!confirmAction("确认下单？下单后商品将为你保留")) return;
+        const fd = new FormData();
+        fd.append("product_id", "{{ product.id }}");
+        const res = await api("/order/create/", fd);
+        if (res.status) {
+            toast("下单成功");
+            setTimeout(function () { location.href = "/order/"; }, 800);
+        } else { toast(res.error); }
+    }
+    async function offShelf() {
+        if (!confirmAction("确认下架该商品？")) return;
+        const fd = new FormData();
+        fd.append("id", "{{ product.id }}");
+        const res = await api("/product/off_shelf/", fd);
+        if (res.status) location.reload(); else toast(res.error);
+    }
+    function showReport() {
+        document.getElementById("reportBox").style.display = "";
+    }
+    async function submitReport() {
+        const fd = new FormData();
+        fd.append("target_type", "product");
+        fd.append("target_id", "{{ product.id }}");
+        fd.append("report_type", document.getElementById("reportType").value);
+        fd.append("description", document.getElementById("reportDesc").value);
+        const res = await api("/report/submit/", fd);
+        if (res.status) { toast("举报已提交"); location.reload(); }
+        else { toast(res.error); }
+    }
+</script>
+{% endblock %}
